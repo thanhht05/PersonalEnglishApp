@@ -3,6 +3,9 @@
   "compatibility_date": "2026-01-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Default html_handling strips `/index.html` → `/`, which re-triggers the SPA
+    // fallback and Cloudflare rejects the deploy (error 100324 infinite loop).
+    "html_handling": "none"
   }
 }
