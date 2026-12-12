@@ -1,5 +1,5 @@
 import { storage, type StorageAdapter } from '@/core/storage';
-import type { ReviewRating, Word } from '@/core/types/models';
+import type { Word } from '@/core/types/models';
 import { calculateNextReview, type SrsReviewResult } from './sm2';
 
 /**
@@ -26,11 +26,12 @@ export interface SubmitReviewResponse {
 }
 
 /**
- * Applies SM-2 scheduling to a word, persists updated SRS state, and records a review log.
+ * Applies fixed-ladder SRS progression (1 -> 2 -> 4 -> 7 -> 15 -> 30 days)
+ * based on whether the word was completed cleanly without mistakes.
  */
 export async function submitWordReview(
   word: Word,
-  rating: ReviewRating,
+  passedCleanly: boolean,
   now: Date = new Date(),
   adapter: StorageAdapter = storage
 ): Promise<SubmitReviewResponse> {
@@ -40,9 +41,14 @@ export async function submitWordReview(
       interval_days: word.interval_days,
       repetitions: word.repetitions,
     },
-    rating,
+    passedCleanly,
     now
   );
+
+  if (result.requeueInSession) {
+    await adapter.createReviewLog(word.id, 'again', result.last_reviewed_at);
+    return { updatedWord: word, result };
+  }
 
   const [updatedWord] = await Promise.all([
     adapter.updateWord(word.id, {
@@ -53,7 +59,7 @@ export async function submitWordReview(
       last_reviewed_at: result.last_reviewed_at,
       status: result.status,
     }),
-    adapter.createReviewLog(word.id, rating, result.last_reviewed_at),
+    adapter.createReviewLog(word.id, 'good', result.last_reviewed_at),
   ]);
 
   return { updatedWord, result };

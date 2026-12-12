@@ -1,4 +1,5 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Pencil, Repeat, Trash2 } from 'lucide-react';
 import { AudioButton } from '@/components/ui';
 import type { Word, WordStatus } from '@/core/types/models';
 import { HighlightedExample } from './HighlightedExample';
@@ -53,25 +54,35 @@ export function WordCard({ word, onEdit, onDelete }: WordCardProps) {
         )}
       </div>
 
-      <div className="flex items-center justify-end gap-1 border-t border-slate-100 px-3 py-2">
-        <button
-          type="button"
-          onClick={() => onEdit(word)}
-          aria-label={`Sửa từ ${word.term}`}
-          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+      <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-2">
+        <Link
+          to={`/study/${word.folder_id}?mode=practice&wordId=${word.id}`}
+          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 transition-colors"
         >
-          <Pencil className="h-3.5 w-3.5" />
-          Sửa
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(word)}
-          aria-label={`Xóa từ ${word.term}`}
-          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          Xóa
-        </button>
+          <Repeat className="h-3.5 w-3.5" />
+          Ôn lại
+        </Link>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onEdit(word)}
+            aria-label={`Sửa từ ${word.term}`}
+            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            Sửa
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(word)}
+            aria-label={`Xóa từ ${word.term}`}
+            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Xóa
+          </button>
+        </div>
       </div>
     </article>
   );

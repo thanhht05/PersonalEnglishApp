@@ -57,11 +57,12 @@ Mỗi từ vựng **bắt buộc** có đầy đủ các thành phần giúp nh�
 3. **Giai đoạn 3 — Viết lại từ đó:**
    - Nghe phát âm (kèm gợi ý hình ảnh/nghĩa nếu cần) và **tự gõ lại chính xác từ tiếng Anh** để kiểm tra chính tả và nhớ sâu.
 
-- **4 mức đánh giá sau khi ôn (SRS):**
-  - **Quên (Again):** Đưa lại vào hàng đợi để ôn ngay trong buổi học hiện tại.
-  - **Khó (Hard):** Hẹn ôn lại sớm (VD: sau 1 ngày).
-  - **Tốt (Good):** Giãn khoảng cách bình thường (VD: 3 ngày → 7 ngày → 15 ngày → 1 tháng).
-  - **Dễ (Easy):** Đẩy lịch ôn ra xa hơn.
+- **Giãn lịch tự động theo thang mốc cố định (không cần bấm Quên / Khó / Tốt / Dễ):**
+  - Mọi từ đi chung thang: **`1 → 2 → 4 → 7 → 15 → 30 ngày`** (đạt mốc 30 ngày chuyển thành **Đã thuộc**).
+  - Nếu hoàn thành Bước 2 (Nghe) và Bước 3 (Viết lại) đúng ngay từ đầu → tự động lên mốc tiếp theo và tự chuyển từ sau ~1 giây.
+  - Nếu có lỗi hoặc bấm *Xem đáp án* → từ đó tự quay lại cuối buổi để ôn lại đủ 3 bước rồi mới lên mốc.
+- **Chế độ Ôn tự do (Practice Mode — không tính tiến độ):**
+  - Cho phép bấm **Ôn lại** trên từng từ cụ thể hoặc **Ôn tự do cả thư mục** bất kỳ lúc nào (kể cả khi chưa đến hạn) mà không làm thay đổi lịch ôn chính thức.
 
 ### 3.4. Màn hình Tổng quan (Dashboard)
 

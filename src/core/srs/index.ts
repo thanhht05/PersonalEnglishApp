@@ -1,10 +1,10 @@
 export {
   DEFAULT_EASE_FACTOR,
+  FIXED_SRS_INTERVALS,
   MASTERED_INTERVAL_DAYS,
-  MIN_EASE_FACTOR,
   calculateNextReview,
   formatIntervalLabel,
-  previewReviewIntervals,
+  getNextIntervalLabel,
 } from './sm2';
 export type { SrsCardState, SrsReviewResult } from './sm2';
 export { getDueStudyQueue, submitWordReview } from './srsService';

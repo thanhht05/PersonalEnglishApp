@@ -33,13 +33,14 @@ Always check these files before implementing or changing features:
      3. IPA transcription (`ipa`) — auto-fetched via Free Dictionary API (editable)
      4. Example sentence (`example`) — auto-suggested or user-written, highlighting the target word
      5. Illustration image (`image_url`) — quick search via Pixabay/Unsplash, upload/paste, or URL (compress before saving)
-4. **Strict Per-Word 3-Stage Review Flow + SM-2 SRS:**
+4. **Strict Per-Word 3-Stage Review Flow + Fixed-Ladder SRS + Practice Mode:**
    - Users **cannot** choose or skip individual study stages.
-   - Each due word must strictly complete all 3 stages sequentially before moving to the next word:
+   - Each word strictly completes all 3 stages sequentially before moving to the next word:
      1. **Flashcard** (front: term + IPA + audio, optional image + cloze example mode; back: full details)
-     2. **Listening** (play US/UK audio, identify word/meaning without seeing the word first)
-     3. **Typing / Dictation** (hear audio + optional hints, type exact spelling with character-level feedback)
-   - After finishing all 3 stages for a word, show the 4 SM-2 ratings (**Again** re-queues the word to repeat all 3 stages in the current session, **Hard**, **Good**, **Easy**) and advance to the next word.
+     2. **Listening** (play US/UK audio, identify meaning without seeing the word first)
+     3. **Typing / Dictation** (hear audio + optional hints, type exact spelling with character-level feedback, auto-advances after ~1s once typed accurately)
+   - **No manual 4-button difficulty rating:** All words follow the fixed schedule **`1 → 2 → 4 → 7 → 15 → 30 days`** (`mastered` at 30 days). Clean completion advances to the next milestone automatically; any mistake or answer reveal requeues the word at the end of the session.
+   - **Practice Mode (`?mode=practice` & optional `&wordId=`):** Allows reviewing a single word or an entire folder at any time without modifying SRS progress or `review_logs`.
 5. **Storage Abstraction:**
    - Keep database/storage calls isolated in `src/core/storage/` so Supabase (Cloud + Storage) and IndexedDB (Offline) stay cleanly decoupled from UI components.
 

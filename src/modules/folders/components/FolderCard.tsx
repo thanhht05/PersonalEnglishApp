@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Pencil, Play, Trash2, CheckCircle2, Clock } from 'lucide-react';
+import { Pencil, Play, Repeat, Trash2, CheckCircle2, Clock } from 'lucide-react';
 import type { FolderWithStats } from '@/core/types/models';
 import { getFolderIcon } from '../folderPresets';
 import { getMasteryPercent } from '../folderUtils';
@@ -75,6 +75,14 @@ export function FolderCard({ folder, onEdit, onDelete }: FolderCardProps) {
           >
             <Play className="h-3.5 w-3.5 fill-indigo-600" />
             Ôn ngay ({folder.due_words})
+          </Link>
+        ) : folder.total_words > 0 ? (
+          <Link
+            to={`/study/${folder.id}?mode=practice`}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 transition-colors"
+          >
+            <Repeat className="h-3.5 w-3.5" />
+            Ôn tự do
           </Link>
         ) : (
           <Link

@@ -3,79 +3,46 @@ import { describe, expect, it } from 'vitest';
 import { IndexedDbAdapter } from '@/core/storage';
 import {
   DEFAULT_EASE_FACTOR,
-  MIN_EASE_FACTOR,
+  FIXED_SRS_INTERVALS,
   calculateNextReview,
-  previewReviewIntervals,
+  getNextIntervalLabel,
 } from './sm2';
 import { getDueStudyQueue, submitWordReview } from './srsService';
 
-describe('SM-2 SRS Engine (Module 5)', () => {
+describe('Fixed-Ladder SRS Engine (1 -> 2 -> 4 -> 7 -> 15 -> 30 days)', () => {
   const baseDate = new Date('2026-12-12T10:00:00.000Z');
 
-  it('progresses intervals on repeated Good ratings and promotes to mastered at >= 21 days', () => {
+  it('progresses cleanly through 1 -> 2 -> 4 -> 7 -> 15 -> 30 days and marks mastered at 30 days', () => {
     let state = { ease_factor: DEFAULT_EASE_FACTOR, interval_days: 0, repetitions: 0 };
 
-    const r1 = calculateNextReview(state, 'good', baseDate);
-    expect(r1.interval_days).toBe(1);
-    expect(r1.repetitions).toBe(1);
-    expect(r1.status).toBe('learning');
-    expect(r1.requeueInSession).toBe(false);
+    for (let i = 0; i < FIXED_SRS_INTERVALS.length; i++) {
+      const expectedInterval = FIXED_SRS_INTERVALS[i];
+      const next = calculateNextReview(state, true, baseDate);
+      expect(next.interval_days).toBe(expectedInterval);
+      expect(next.requeueInSession).toBe(false);
+      expect(next.status).toBe(expectedInterval >= 30 ? 'mastered' : 'learning');
+      state = next;
+    }
 
-    state = r1;
-    const r2 = calculateNextReview(state, 'good', baseDate);
-    expect(r2.interval_days).toBe(3);
-    expect(r2.repetitions).toBe(2);
-    expect(r2.status).toBe('learning');
-
-    state = r2;
-    const r3 = calculateNextReview(state, 'good', baseDate);
-    expect(r3.interval_days).toBe(8);
-    expect(r3.status).toBe('learning');
-
-    state = r3;
-    const r4 = calculateNextReview(state, 'good', baseDate);
-    expect(r4.interval_days).toBe(20);
-    expect(r4.status).toBe('learning');
-
-    state = r4;
-    const r5 = calculateNextReview(state, 'good', baseDate);
-    expect(r5.interval_days).toBe(50);
-    expect(r5.status).toBe('mastered');
+    // Stays mastered at 30 days on subsequent clean passes
+    const extra = calculateNextReview(state, true, baseDate);
+    expect(extra.interval_days).toBe(30);
+    expect(extra.status).toBe('mastered');
   });
 
-  it('resets progress, requeues in session, and clamps ease_factor on Again', () => {
-    const res = calculateNextReview(
-      { ease_factor: 1.35, interval_days: 30, repetitions: 5 },
-      'again',
-      baseDate
-    );
+  it('requeues word in current session without advancing milestone when mistake occurred', () => {
+    const state = { ease_factor: DEFAULT_EASE_FACTOR, interval_days: 4, repetitions: 3 };
+    const next = calculateNextReview(state, false, baseDate);
 
-    expect(res.repetitions).toBe(0);
-    expect(res.interval_days).toBe(0);
-    expect(res.ease_factor).toBe(MIN_EASE_FACTOR);
-    expect(res.status).toBe('learning');
-    expect(res.requeueInSession).toBe(true);
-    expect(res.next_review_at).toBe(baseDate.toISOString());
+    expect(next.requeueInSession).toBe(true);
+    expect(next.repetitions).toBe(3);
+    expect(next.interval_days).toBe(4);
+    expect(getNextIntervalLabel(state, false)).toBe('Ôn lại cuối buổi');
+    expect(getNextIntervalLabel(state, true)).toBe('7 ngày');
   });
 
-  it('handles Hard and Easy ratings and formats preview labels in Vietnamese', () => {
-    const newCard = { ease_factor: DEFAULT_EASE_FACTOR, interval_days: 0, repetitions: 0 };
-    const previews = previewReviewIntervals(newCard, baseDate);
-
-    expect(previews).toEqual({
-      again: 'Ôn lại ngay',
-      hard: '1 ngày',
-      good: '1 ngày',
-      easy: '4 ngày',
-    });
-
-    const easyNext = calculateNextReview(newCard, 'easy', baseDate);
-    expect(easyNext.ease_factor).toBe(2.65);
-    expect(easyNext.interval_days).toBe(4);
-  });
-
-  it('persists updated SRS fields, records review log, and orders due queue properly', async () => {
-    const adapter = new IndexedDbAdapter(`teo_srs_test_${crypto.randomUUID()}`);
+  it('persists milestone progression and logs review in IndexedDB', async () => {
+    const adapter = new IndexedDbAdapter(`teo_srs_fixed_${crypto.randomUUID()}`);
     const folder = await adapter.createFolder({ name: 'Test SRS' });
 
     const wordNew = await adapter.createWord({
@@ -87,32 +54,23 @@ describe('SM-2 SRS Engine (Module 5)', () => {
       image_url: 'https://example.com/eloquent.jpg',
     });
 
-    const wordLearning = await adapter.createWord({
-      folder_id: folder.id,
-      term: 'candid',
-      meaning: 'thẳng thắn',
-      ipa: '/ˈkæn.dɪd/',
-      example: 'He was candid about his mistakes.',
-      image_url: 'https://example.com/candid.jpg',
-    });
-
-    await adapter.updateWord(wordLearning.id, {
-      status: 'learning',
-      next_review_at: '2026-12-11T00:00:00.000Z',
-    });
-
     const checkNow = new Date(Date.now() + 60_000);
     const queue = await getDueStudyQueue(folder.id, checkNow, adapter);
-    expect(queue.map((w) => w.id)).toEqual([wordLearning.id, wordNew.id]);
+    expect(queue.map((w) => w.id)).toEqual([wordNew.id]);
 
-    const { updatedWord, result } = await submitWordReview(wordNew, 'easy', checkNow, adapter);
-    expect(result.interval_days).toBe(4);
-    expect(updatedWord.interval_days).toBe(4);
-    expect(updatedWord.status).toBe('learning');
+    // First attempt had a mistake -> requeued, milestone stays 0
+    const failedAttempt = await submitWordReview(wordNew, false, checkNow, adapter);
+    expect(failedAttempt.result.requeueInSession).toBe(true);
+    expect(failedAttempt.updatedWord.repetitions).toBe(0);
+
+    // Second attempt passed cleanly -> moves to milestone 1 (1 day)
+    const cleanAttempt = await submitWordReview(wordNew, true, checkNow, adapter);
+    expect(cleanAttempt.result.requeueInSession).toBe(false);
+    expect(cleanAttempt.updatedWord.interval_days).toBe(1);
+    expect(cleanAttempt.updatedWord.repetitions).toBe(1);
+    expect(cleanAttempt.updatedWord.status).toBe('learning');
 
     const logs = await adapter.listReviewLogs();
-    expect(logs).toHaveLength(1);
-    expect(logs[0].word_id).toBe(wordNew.id);
-    expect(logs[0].rating).toBe('easy');
+    expect(logs).toHaveLength(2);
   });
 });

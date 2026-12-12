@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Pencil, Play, Plus, Search } from 'lucide-react';
+import { ArrowLeft, BookOpen, Pencil, Play, Plus, Repeat, Search } from 'lucide-react';
 import { Button, EmptyState, Skeleton, useToast } from '@/components/ui';
 import { storage } from '@/core/storage';
 import type { CreateFolderInput, CreateWordInput, Word } from '@/core/types/models';
@@ -151,6 +151,13 @@ export function FolderDetailPage() {
             {dueCount > 0 && (
               <Link to={`/study/${folder.id}`}>
                 <Button leftIcon={<Play className="h-4 w-4" />}>Ôn thư mục ({dueCount})</Button>
+              </Link>
+            )}
+            {words.length > 0 && (
+              <Link to={`/study/${folder.id}?mode=practice`}>
+                <Button variant="secondary" leftIcon={<Repeat className="h-4 w-4" />}>
+                  Ôn tự do
+                </Button>
               </Link>
             )}
             <Button

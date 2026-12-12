@@ -177,6 +177,6 @@ src/
 - [x] **Bước 2a:** Module 3 (Quản lý Thư mục).
 - [x] **Bước 2b:** Module 4 (Thêm từ mới có IPA, Ví dụ, Hình ảnh).
 - [x] **Bước 3a:** Module 5 (Thuật toán SM-2 & SRS Service).
-- [ ] **Bước 3b:** Module 6 (Ôn tập 3 giai đoạn: Flashcard → Nghe → Viết lại từ).
+- [x] **Bước 3b:** Module 6 (Ôn tập 3 giai đoạn: Flashcard → Nghe → Viết lại từ).
 - [ ] **Bước 4:** Module 7 (Dashboard & Streak) + Module 8 (Deploy lên Vercel/Cloudflare & cài lên điện thoại).
 - [ ] **Bước 5 (Giai đoạn 2):** Biểu đồ thống kê tuần/tháng & Thông báo nhắc học nâng cao.
