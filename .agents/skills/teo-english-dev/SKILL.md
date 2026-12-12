@@ -33,12 +33,13 @@ Always check these files before implementing or changing features:
      3. IPA transcription (`ipa`) — auto-fetched via Free Dictionary API (editable)
      4. Example sentence (`example`) — auto-suggested or user-written, highlighting the target word
      5. Illustration image (`image_url`) — quick search via Pixabay/Unsplash, upload/paste, or URL (compress before saving)
-4. **3-Stage Review Flow + SM-2 SRS:**
-   - Every review session walks each due word through 3 consecutive stages:
+4. **Strict Per-Word 3-Stage Review Flow + SM-2 SRS:**
+   - Users **cannot** choose or skip individual study stages.
+   - Each due word must strictly complete all 3 stages sequentially before moving to the next word:
      1. **Flashcard** (front: term + IPA + audio, optional image + cloze example mode; back: full details)
      2. **Listening** (play US/UK audio, identify word/meaning without seeing the word first)
      3. **Typing / Dictation** (hear audio + optional hints, type exact spelling with character-level feedback)
-   - End each word with 4 SM-2 ratings: **Again** (re-queue in current session), **Hard**, **Good**, **Easy**.
+   - After finishing all 3 stages for a word, show the 4 SM-2 ratings (**Again** re-queues the word to repeat all 3 stages in the current session, **Hard**, **Good**, **Easy**) and advance to the next word.
 5. **Storage Abstraction:**
    - Keep database/storage calls isolated in `src/core/storage/` so Supabase (Cloud + Storage) and IndexedDB (Offline) stay cleanly decoupled from UI components.
 

@@ -100,26 +100,27 @@ flowchart LR
 ---
 
 ### Module 6: Luồng Ôn tập 3 Giai đoạn (Study Session)
-**Mục tiêu:** Trải nghiệm học tập cốt lõi giúp nhớ sâu qua 3 bước liên tiếp: **Flashcard → Nghe → Viết lại từ**.
+**Mục tiêu:** Trải nghiệm học tập cốt lõi bắt buộc mỗi từ đi tuần tự qua đủ **3 giai đoạn liên tiếp: Flashcard → Nghe → Viết lại từ**, xong trọn vẹn 1 từ mới chuyển sang từ tiếp theo (**không cho chọn lẻ hay bỏ qua giai đoạn**).
 
 - **Công việc chính:**
   - **Bộ điều phối phiên học (`StudySession`):**
-    - Thanh tiến độ (VD: `3 / 10 từ`), hiển thị đang ở Giai đoạn nào (`1/3`, `2/3`, `3/3`).
-    - Quản lý hàng đợi từ (từ nào bấm *Quên* sẽ tự quay lại cuối phiên).
+    - Quy trình cố định cho **từng từ một**: `Từ A (Giai đoạn 1 → Giai đoạn 2 → Giai đoạn 3 → Đánh giá SRS)` → `Từ B (Giai đoạn 1 → Giai đoạn 2 → Giai đoạn 3 → Đánh giá SRS)` → ... Không hiển thị menu chọn chế độ/giai đoạn riêng lẻ.
+    - Thanh tiến độ hiển thị số từ (`3 / 10 từ`) và chỉ báo bước hiện tại của từ đang học (`Bước 1/3: Flashcard` → `Bước 2/3: Nghe` → `Bước 3/3: Viết lại từ`).
+    - Quản lý hàng đợi từ (từ nào bấm *Quên* sẽ tự quay lại cuối phiên để ôn lại đủ 3 giai đoạn).
   - **Giai đoạn 1 — Flashcard:**
     - Hiệu ứng lật thẻ mượt.
     - Mặt trước: Từ tiếng Anh + IPA + nút nghe (có nút bật/tắt chế độ nâng cao: chỉ hiện **Hình ảnh + Câu ví dụ đục lỗ**).
-    - Mặt sau: Hình ảnh, Nghĩa tiếng Việt, Câu ví dụ hoàn chỉnh, Ghi chú.
+    - Mặt sau: Hình ảnh, Nghĩa tiếng Việt, Câu ví dụ hoàn chỉnh, Ghi chú → bấm **Tiếp tục sang Nghe**.
   - **Giai đoạn 2 — Nghe (Listening):**
     - Tự động phát âm thanh của từ (US/UK), có nút nghe lại / nghe chậm.
-    - Hiển thị các lựa chọn (4 đáp án nghĩa/từ lấy ngẫu nhiên từ kho từ) để luyện phản xạ nhận diện âm thanh.
+    - Hiển thị các lựa chọn (4 đáp án nghĩa/từ lấy ngẫu nhiên từ kho từ) để luyện phản xạ nhận diện âm thanh → chọn đúng xong chuyển thẳng sang **Viết lại từ**.
   - **Giai đoạn 3 — Viết lại từ đó (Dictation / Typing):**
     - Phát âm thanh + hiển thị gợi ý hình ảnh/nghĩa (tùy chọn ẩn/hiện).
-    - Ô nhập chính tả: kiểm tra khớp từ, tô màu xanh/đỏ ký tự sai nếu gõ nhầm và cho gõ lại.
-  - **Đánh giá SRS & Tổng kết:**
-    - Hiện 4 nút *Quên / Khó / Tốt / Dễ* (kèm nhãn thời gian ôn lại dự kiến như `1 ngày`, `4 ngày`, `7 ngày`).
+    - Ô nhập chính tả: kiểm tra khớp từ, tô màu xanh/đỏ ký tự sai nếu gõ nhầm và cho gõ lại cho đến khi đúng.
+  - **Đánh giá SRS & Chuyển từ tiếp theo:**
+    - Sau khi hoàn thành đủ 3 giai đoạn của từ đó, hiện 4 nút *Quên / Khó / Tốt / Dễ* (kèm nhãn thời gian ôn lại dự kiến như `1 ngày`, `4 ngày`, `7 ngày`) rồi tự động chuyển sang **từ tiếp theo**.
     - Màn hình hoàn thành buổi học (số từ đã ôn, độ chính xác, cập nhật Streak).
-- **Đầu ra (Done khi):** Học trọn vẹn 1 phiên qua đủ 3 giai đoạn và lịch ôn của từng từ được cập nhật vào DB.
+- **Đầu ra (Done khi):** Bấm vào ôn tập, từng từ đi tuần tự qua đủ 3 giai đoạn không thể bỏ bước, xong từ này tự động qua từ kế tiếp và cập nhật lịch ôn vào DB.
 
 ---
 
@@ -175,6 +176,7 @@ src/
 - [x] **Bước 1b:** Module 2 (Kết nối Supabase & tạo bảng, tầng StorageAdapter + IndexedDB + nén ảnh).
 - [x] **Bước 2a:** Module 3 (Quản lý Thư mục).
 - [x] **Bước 2b:** Module 4 (Thêm từ mới có IPA, Ví dụ, Hình ảnh).
-- [ ] **Bước 3:** Module 5 (Thuật toán SM-2) + Module 6 (Ôn tập 3 giai đoạn: Flashcard → Nghe → Viết lại từ).
+- [x] **Bước 3a:** Module 5 (Thuật toán SM-2 & SRS Service).
+- [ ] **Bước 3b:** Module 6 (Ôn tập 3 giai đoạn: Flashcard → Nghe → Viết lại từ).
 - [ ] **Bước 4:** Module 7 (Dashboard & Streak) + Module 8 (Deploy lên Vercel/Cloudflare & cài lên điện thoại).
 - [ ] **Bước 5 (Giai đoạn 2):** Biểu đồ thống kê tuần/tháng & Thông báo nhắc học nâng cao.
