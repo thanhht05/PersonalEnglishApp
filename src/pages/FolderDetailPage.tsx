@@ -2,11 +2,15 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Pencil, Play, Plus, Search } from 'lucide-react';
 import { Button, EmptyState, Skeleton, useToast } from '@/components/ui';
-import type { CreateFolderInput, WordStatus } from '@/core/types/models';
+import { storage } from '@/core/storage';
+import type { CreateFolderInput, CreateWordInput, Word } from '@/core/types/models';
 import { getFolderIcon } from '@/modules/folders/folderPresets';
 import { filterWords, type WordStatusFilter } from '@/modules/folders/folderUtils';
 import { useFolderDetail } from '@/modules/folders/useFolderDetail';
 import { FolderFormModal } from '@/modules/folders/components/FolderFormModal';
+import { WordCard } from '@/modules/words/components/WordCard';
+import { WordFormModal } from '@/modules/words/components/WordFormModal';
+import { DeleteWordModal } from '@/modules/words/components/DeleteWordModal';
 
 const statusTabs: Array<{ value: WordStatusFilter; label: string }> = [
   { value: 'all', label: 'Tất cả' },
@@ -15,20 +19,19 @@ const statusTabs: Array<{ value: WordStatusFilter; label: string }> = [
   { value: 'mastered', label: 'Đã thuộc' },
 ];
 
-const statusBadgeStyles: Record<WordStatus, { label: string; className: string }> = {
-  new: { label: 'Mới', className: 'bg-indigo-50 text-indigo-700 border-indigo-200/70' },
-  learning: { label: 'Đang học', className: 'bg-amber-50 text-amber-700 border-amber-200/70' },
-  mastered: { label: 'Đã thuộc', className: 'bg-emerald-50 text-emerald-700 border-emerald-200/70' },
-};
-
 export function FolderDetailPage() {
   const { folderId } = useParams();
-  const { folder, words, loading, notFound, error, updateFolder } = useFolderDetail(folderId);
+  const { folder, words, loading, notFound, error, refresh, updateFolder } =
+    useFolderDetail(folderId);
   const { showToast } = useToast();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<WordStatusFilter>('all');
-  const [editOpen, setEditOpen] = useState(false);
+  const [editFolderOpen, setEditFolderOpen] = useState(false);
+
+  const [wordFormOpen, setWordFormOpen] = useState(false);
+  const [editingWord, setEditingWord] = useState<Word | null>(null);
+  const [deletingWord, setDeletingWord] = useState<Word | null>(null);
 
   const dueCount = useMemo(() => {
     const nowIso = new Date().toISOString();
@@ -43,6 +46,34 @@ export function FolderDetailPage() {
   const handleSaveFolder = async (values: CreateFolderInput) => {
     await updateFolder(values);
     showToast(`Đã cập nhật thư mục "${values.name}".`, 'success');
+  };
+
+  const handleOpenCreateWord = () => {
+    setEditingWord(null);
+    setWordFormOpen(true);
+  };
+
+  const handleOpenEditWord = (word: Word) => {
+    setEditingWord(word);
+    setWordFormOpen(true);
+  };
+
+  const handleSaveWord = async (input: CreateWordInput, wordId?: string) => {
+    if (wordId) {
+      await storage.updateWord(wordId, input);
+      showToast(`Đã cập nhật từ "${input.term}".`, 'success');
+    } else {
+      await storage.createWord(input);
+      showToast(`Đã thêm từ "${input.term}" vào thư mục.`, 'success');
+    }
+    await refresh();
+  };
+
+  const handleDeleteWord = async (id: string) => {
+    const targetTerm = deletingWord?.term ?? '';
+    await storage.deleteWord(id);
+    showToast(`Đã xóa từ "${targetTerm}".`, 'info');
+    await refresh();
   };
 
   if (loading) {
@@ -92,7 +123,7 @@ export function FolderDetailPage() {
           variant="ghost"
           size="sm"
           leftIcon={<Pencil className="h-4 w-4" />}
-          onClick={() => setEditOpen(true)}
+          onClick={() => setEditFolderOpen(true)}
         >
           Sửa thư mục
         </Button>
@@ -125,9 +156,7 @@ export function FolderDetailPage() {
             <Button
               variant={dueCount > 0 ? 'secondary' : 'primary'}
               leftIcon={<Plus className="h-4 w-4" />}
-              onClick={() =>
-                showToast('Form thêm từ vựng (Hình ảnh + Ví dụ + IPA) sẽ được gắn ở Module 4.', 'info')
-              }
+              onClick={handleOpenCreateWord}
             >
               Thêm từ mới
             </Button>
@@ -183,7 +212,12 @@ export function FolderDetailPage() {
         <EmptyState
           icon={<BookOpen className="h-7 w-7" />}
           title="Thư mục chưa có từ nào"
-          description="Ở Module 4, bạn sẽ có thể thêm từ mới tại đây với đầy đủ Hình ảnh minh họa, Câu ví dụ và Phiên âm IPA tự động."
+          description="Thêm từ vựng đầu tiên kèm Hình ảnh minh họa, Câu ví dụ và Phiên âm IPA tự động."
+          action={
+            <Button leftIcon={<Plus className="h-4 w-4" />} onClick={handleOpenCreateWord}>
+              Thêm từ đầu tiên
+            </Button>
+          }
         />
       ) : filteredWords.length === 0 ? (
         <EmptyState
@@ -192,43 +226,37 @@ export function FolderDetailPage() {
           description="Thử đổi từ khóa tìm kiếm hoặc chọn trạng thái khác."
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {filteredWords.map((word) => {
-            const badge = statusBadgeStyles[word.status];
-            return (
-              <div
-                key={word.id}
-                className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs"
-              >
-                <img
-                  src={word.image_url}
-                  alt={word.term}
-                  loading="lazy"
-                  className="h-16 w-16 shrink-0 rounded-xl object-cover bg-slate-100"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="truncate text-base font-bold text-slate-900">{word.term}</h3>
-                    <span
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${badge.className}`}
-                    >
-                      {badge.label}
-                    </span>
-                  </div>
-                  <p className="text-xs text-indigo-600 font-medium">{word.ipa}</p>
-                  <p className="mt-1 truncate text-sm text-slate-600">{word.meaning}</p>
-                </div>
-              </div>
-            );
-          })}
+        <div className="grid gap-4 sm:grid-cols-2">
+          {filteredWords.map((word) => (
+            <WordCard
+              key={word.id}
+              word={word}
+              onEdit={handleOpenEditWord}
+              onDelete={setDeletingWord}
+            />
+          ))}
         </div>
       )}
 
       <FolderFormModal
-        open={editOpen}
-        onClose={() => setEditOpen(false)}
+        open={editFolderOpen}
+        onClose={() => setEditFolderOpen(false)}
         onSubmit={handleSaveFolder}
         initialFolder={folder}
+      />
+
+      <WordFormModal
+        open={wordFormOpen}
+        onClose={() => setWordFormOpen(false)}
+        folderId={folder.id}
+        initialWord={editingWord}
+        onSubmit={handleSaveWord}
+      />
+
+      <DeleteWordModal
+        word={deletingWord}
+        onClose={() => setDeletingWord(null)}
+        onConfirm={handleDeleteWord}
       />
     </div>
   );

@@ -174,7 +174,7 @@ src/
 - [x] **Bước 1a:** Module 1 (Khởi tạo Vite + React + TypeScript + Tailwind + PWA).
 - [x] **Bước 1b:** Module 2 (Kết nối Supabase & tạo bảng, tầng StorageAdapter + IndexedDB + nén ảnh).
 - [x] **Bước 2a:** Module 3 (Quản lý Thư mục).
-- [ ] **Bước 2b:** Module 4 (Thêm từ mới có IPA, Ví dụ, Hình ảnh).
+- [x] **Bước 2b:** Module 4 (Thêm từ mới có IPA, Ví dụ, Hình ảnh).
 - [ ] **Bước 3:** Module 5 (Thuật toán SM-2) + Module 6 (Ôn tập 3 giai đoạn: Flashcard → Nghe → Viết lại từ).
 - [ ] **Bước 4:** Module 7 (Dashboard & Streak) + Module 8 (Deploy lên Vercel/Cloudflare & cài lên điện thoại).
 - [ ] **Bước 5 (Giai đoạn 2):** Biểu đồ thống kê tuần/tháng & Thông báo nhắc học nâng cao.
