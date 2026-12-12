@@ -179,5 +179,5 @@ src/
 - [x] **Bước 3a:** Module 5 (Thuật toán SM-2 & SRS Service).
 - [x] **Bước 3b:** Module 6 (Ôn tập 3 giai đoạn: Flashcard → Nghe → Viết lại từ).
 - [x] **Bước 4a:** Module 7 (Dashboard, Streak, mục tiêu ngày & biểu đồ 7 ngày).
-- [ ] **Bước 4b:** Module 8 (Deploy lên Vercel/Cloudflare & cài PWA lên điện thoại).
+- [x] **Bước 4b:** Module 8 (Cấu hình SPA deploy Vercel/Cloudflare Pages & PWA sẵn sàng cài lên điện thoại).
 - [ ] **Bước 5 (Giai đoạn 2):** Biểu đồ thống kê tuần/tháng & Thông báo nhắc học nâng cao.
