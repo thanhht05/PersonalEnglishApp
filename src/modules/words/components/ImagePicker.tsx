@@ -109,7 +109,7 @@ export function ImagePicker({ value, onChange, defaultQuery = '', error }: Image
           Hình ảnh minh họa (tùy chọn)
         </label>
         <span className="text-[11px] text-slate-400">
-          {activeImageSearchProvider === 'google'
+          {activeImageSearchProvider === 'serper'
             ? 'Google Images'
             : activeImageSearchProvider === 'pixabay'
               ? 'Pixabay API'

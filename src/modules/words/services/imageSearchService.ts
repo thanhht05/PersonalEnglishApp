@@ -1,4 +1,4 @@
-export type ImageSearchProvider = 'google' | 'pixabay' | 'wikimedia';
+export type ImageSearchProvider = 'serper' | 'pixabay' | 'wikimedia';
 
 export interface ImageSearchResult {
   id: string;
@@ -8,19 +8,15 @@ export interface ImageSearchResult {
   source: ImageSearchProvider;
 }
 
-interface GoogleCseItem {
+interface SerperImageItem {
   title?: string;
-  link?: string;
-  image?: {
-    thumbnailLink?: string;
-  };
+  imageUrl?: string;
+  thumbnailUrl?: string;
 }
 
-interface GoogleCseResponse {
-  items?: GoogleCseItem[];
-  error?: {
-    message?: string;
-  };
+interface SerperImagesResponse {
+  images?: SerperImageItem[];
+  message?: string;
 }
 
 interface PixabayHit {
@@ -49,52 +45,50 @@ interface WikimediaResponse {
   };
 }
 
-const googleApiKey = (import.meta.env.VITE_GOOGLE_CSE_API_KEY as string | undefined)?.trim();
-const googleCx = (import.meta.env.VITE_GOOGLE_CSE_CX as string | undefined)?.trim();
+const serperApiKey = (import.meta.env.VITE_SERPER_API_KEY as string | undefined)?.trim();
 const pixabayKey = (import.meta.env.VITE_PIXABAY_API_KEY as string | undefined)?.trim();
 
-export const isGoogleCseConfigured = Boolean(googleApiKey && googleCx);
+export const isSerperConfigured = Boolean(serperApiKey);
 export const isPixabayConfigured = Boolean(pixabayKey);
 
-export const activeImageSearchProvider: ImageSearchProvider = isGoogleCseConfigured
-  ? 'google'
+export const activeImageSearchProvider: ImageSearchProvider = isSerperConfigured
+  ? 'serper'
   : isPixabayConfigured
     ? 'pixabay'
     : 'wikimedia';
 
-async function searchGoogleImages(query: string): Promise<ImageSearchResult[]> {
-  if (!googleApiKey || !googleCx) return [];
+async function searchSerperGoogleImages(query: string): Promise<ImageSearchResult[]> {
+  if (!serperApiKey) return [];
 
-  const params = new URLSearchParams({
-    key: googleApiKey,
-    cx: googleCx,
-    q: query.slice(0, 100),
-    searchType: 'image',
-    safe: 'active',
-    num: '8',
+  const response = await fetch('https://google.serper.dev/images', {
+    method: 'POST',
+    headers: {
+      'X-API-KEY': serperApiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      q: query.slice(0, 100),
+      num: 12,
+    }),
   });
 
-  const response = await fetch(`https://www.googleapis.com/customsearch/v1?${params.toString()}`);
-  const data = (await response.json()) as GoogleCseResponse;
+  const data = (await response.json()) as SerperImagesResponse;
 
   if (!response.ok) {
-    if (response.status === 429) {
-      throw new Error('Đã hết hạn mức 100 lượt tìm Google Images hôm nay. Bạn có thể mở Google Images rồi Ctrl+V dán ảnh.');
-    }
-    throw new Error(data.error?.message || 'Không thể tìm ảnh qua Google Custom Search lúc này.');
+    throw new Error(data.message || 'Không thể tìm ảnh Google Images qua Serper lúc này.');
   }
 
-  return (data.items ?? [])
+  return (data.images ?? [])
     .map<ImageSearchResult | null>((item, index) => {
-      const fullUrl = item.link?.trim();
-      const thumbnailUrl = item.image?.thumbnailLink?.trim() || fullUrl;
+      const fullUrl = item.imageUrl?.trim();
+      const thumbnailUrl = item.thumbnailUrl?.trim() || fullUrl;
       if (!fullUrl || !thumbnailUrl) return null;
       return {
-        id: `gg-${index}-${fullUrl}`,
+        id: `sp-${index}-${fullUrl}`,
         thumbnailUrl,
         fullUrl,
         alt: item.title || query,
-        source: 'google',
+        source: 'serper',
       };
     })
     .filter((item): item is ImageSearchResult => item !== null);
@@ -173,8 +167,8 @@ export async function searchImages(query: string): Promise<ImageSearchResult[]> 
   const cleaned = query.trim();
   if (!cleaned) return [];
 
-  if (isGoogleCseConfigured) {
-    return searchGoogleImages(cleaned);
+  if (isSerperConfigured) {
+    return searchSerperGoogleImages(cleaned);
   }
 
   if (pixabayKey) {
