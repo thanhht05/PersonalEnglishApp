@@ -1,10 +1,10 @@
 import type { ChangeEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Image as ImageIcon, Link2, Search, Trash2, Upload, Loader2 } from 'lucide-react';
+import { ExternalLink, Image as ImageIcon, Link2, Search, Trash2, Upload, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { storage } from '@/core/storage';
 import {
-  isPixabayConfigured,
+  activeImageSearchProvider,
   searchImages,
   type ImageSearchResult,
 } from '../services/imageSearchService';
@@ -104,12 +104,17 @@ export function ImagePicker({ value, onChange, defaultQuery = '', error }: Image
 
   return (
     <div className="space-y-2.5" onPaste={handlePaste}>
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <label className="block text-sm font-medium text-slate-700">
           Hình ảnh minh họa (tùy chọn)
         </label>
         <span className="text-[11px] text-slate-400">
-          {isPixabayConfigured ? 'Pixabay API' : 'Wikimedia miễn phí'} • Hỗ trợ Ctrl+V
+          {activeImageSearchProvider === 'google'
+            ? 'Google Images'
+            : activeImageSearchProvider === 'pixabay'
+              ? 'Pixabay API'
+              : 'Wikimedia miễn phí'}{' '}
+          • Hỗ trợ Ctrl+V
         </span>
       </div>
 
@@ -185,14 +190,31 @@ export function ImagePicker({ value, onChange, defaultQuery = '', error }: Image
             </Button>
           </div>
 
+          {(query || defaultQuery).trim() && (
+            <div className="flex justify-end">
+              <a
+                href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(
+                  (query || defaultQuery).trim()
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 hover:underline"
+              >
+                <ExternalLink className="h-3 w-3" />
+                Mở Google Images (copy rồi Ctrl+V vào đây)
+              </a>
+            </div>
+          )}
+
           {results.length > 0 && (
             <div className="grid grid-cols-4 gap-2">
               {results.map((img) => {
-                const selected = value === img.fullUrl;
+                const selected = value === img.fullUrl || value === img.thumbnailUrl;
                 return (
                   <button
                     key={img.id}
                     type="button"
+                    title={img.alt}
                     onClick={() => onChange(img.fullUrl)}
                     className={[
                       'group relative aspect-square overflow-hidden rounded-xl border-2 bg-slate-100 cursor-pointer transition-all',

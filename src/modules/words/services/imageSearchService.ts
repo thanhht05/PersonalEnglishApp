@@ -1,9 +1,26 @@
+export type ImageSearchProvider = 'google' | 'pixabay' | 'wikimedia';
+
 export interface ImageSearchResult {
   id: string;
   thumbnailUrl: string;
   fullUrl: string;
   alt: string;
-  source: 'pixabay' | 'wikimedia';
+  source: ImageSearchProvider;
+}
+
+interface GoogleCseItem {
+  title?: string;
+  link?: string;
+  image?: {
+    thumbnailLink?: string;
+  };
+}
+
+interface GoogleCseResponse {
+  items?: GoogleCseItem[];
+  error?: {
+    message?: string;
+  };
 }
 
 interface PixabayHit {
@@ -32,7 +49,56 @@ interface WikimediaResponse {
   };
 }
 
+const googleApiKey = (import.meta.env.VITE_GOOGLE_CSE_API_KEY as string | undefined)?.trim();
+const googleCx = (import.meta.env.VITE_GOOGLE_CSE_CX as string | undefined)?.trim();
 const pixabayKey = (import.meta.env.VITE_PIXABAY_API_KEY as string | undefined)?.trim();
+
+export const isGoogleCseConfigured = Boolean(googleApiKey && googleCx);
+export const isPixabayConfigured = Boolean(pixabayKey);
+
+export const activeImageSearchProvider: ImageSearchProvider = isGoogleCseConfigured
+  ? 'google'
+  : isPixabayConfigured
+    ? 'pixabay'
+    : 'wikimedia';
+
+async function searchGoogleImages(query: string): Promise<ImageSearchResult[]> {
+  if (!googleApiKey || !googleCx) return [];
+
+  const params = new URLSearchParams({
+    key: googleApiKey,
+    cx: googleCx,
+    q: query.slice(0, 100),
+    searchType: 'image',
+    safe: 'active',
+    num: '8',
+  });
+
+  const response = await fetch(`https://www.googleapis.com/customsearch/v1?${params.toString()}`);
+  const data = (await response.json()) as GoogleCseResponse;
+
+  if (!response.ok) {
+    if (response.status === 429) {
+      throw new Error('Đã hết hạn mức 100 lượt tìm Google Images hôm nay. Bạn có thể mở Google Images rồi Ctrl+V dán ảnh.');
+    }
+    throw new Error(data.error?.message || 'Không thể tìm ảnh qua Google Custom Search lúc này.');
+  }
+
+  return (data.items ?? [])
+    .map<ImageSearchResult | null>((item, index) => {
+      const fullUrl = item.link?.trim();
+      const thumbnailUrl = item.image?.thumbnailLink?.trim() || fullUrl;
+      if (!fullUrl || !thumbnailUrl) return null;
+      return {
+        id: `gg-${index}-${fullUrl}`,
+        thumbnailUrl,
+        fullUrl,
+        alt: item.title || query,
+        source: 'google',
+      };
+    })
+    .filter((item): item is ImageSearchResult => item !== null);
+}
 
 async function searchPixabay(
   query: string,
@@ -107,6 +173,10 @@ export async function searchImages(query: string): Promise<ImageSearchResult[]> 
   const cleaned = query.trim();
   if (!cleaned) return [];
 
+  if (isGoogleCseConfigured) {
+    return searchGoogleImages(cleaned);
+  }
+
   if (pixabayKey) {
     const photoHits = await searchPixabay(cleaned, 'photo');
     if (photoHits.length >= 4) return photoHits;
@@ -118,5 +188,3 @@ export async function searchImages(query: string): Promise<ImageSearchResult[]> 
 
   return searchWikimedia(cleaned);
 }
-
-export const isPixabayConfigured = Boolean(pixabayKey);
