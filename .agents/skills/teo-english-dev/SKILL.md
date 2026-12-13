@@ -14,6 +14,7 @@ Use this skill to implement and maintain **TeoEnglish** consistently with the pr
 ## Source of Truth
 
 Always check these files before implementing or changing features:
+
 - Product requirements: `PROJECT_IDEA.md`
 - Module breakdown & checklist: `MODULES.md`
 
@@ -21,7 +22,7 @@ Always check these files before implementing or changing features:
 
 1. **PWA First (No MacBook / No App Store):**
    - Built with React (Vite) + Tailwind CSS + `vite-plugin-pwa`.
-   - Must work smoothly on iPhone Safari (*Add to Home Screen*) and desktop browsers (mobile-first responsive layout).
+   - Must work smoothly on iPhone Safari (_Add to Home Screen_) and desktop browsers (mobile-first responsive layout).
 2. **Folder-Based Organization:**
    - Every word belongs to a folder (`folders` → `words`).
    - Each folder displays total words, mastered count, and a badge for words due today.
@@ -31,9 +32,7 @@ Always check these files before implementing or changing features:
      1. English term (`term`)
      2. Vietnamese meaning (`meaning`)
      3. Example sentence (`example`) — auto-suggested or user-written, highlighting the target word
-   - Optional fields (stored as `null` if omitted, never render broken UI):
-     4. IPA transcription (`ipa`) — auto-fetched via Free Dictionary API (editable)
-     5. Illustration image (`image_url`) — quick search via Pixabay/Wikimedia, upload/paste, or URL (compress before saving)
+   - Optional fields (stored as `null` if omitted, never render broken UI): 4. IPA transcription (`ipa`) — auto-fetched via Free Dictionary API (editable) 5. Illustration image (`image_url`) — quick search via Pixabay/Wikimedia, upload/paste, or URL (compress before saving)
 4. **Strict Per-Word 3-Stage Review Flow + Fixed-Ladder SRS + Practice Mode:**
    - Users **cannot** choose or skip individual study stages.
    - Each word strictly completes all 3 stages sequentially before moving to the next word:
@@ -54,12 +53,3 @@ Always check these files before implementing or changing features:
    - Run the build (`npm run build`) and any unit tests to confirm zero TypeScript/build errors.
    - Verify mobile viewport usability (touch targets, no horizontal overflow).
    - Update the checklist in `MODULES.md` to mark completed items.
-
-## Git Workflow
-
-- Only commit and push when the user explicitly asks to push code (e.g., "push code").
-- When asked to push code:
-  1. Check `git status` and review changes so no sensitive files (e.g., `.env`) are included.
-  2. Stage the relevant changes (`git add`).
-  3. Commit with a clear, concise commit message summarizing the changes (`git commit -m "..."`).
-  4. Push to the remote branch (`git push`).
