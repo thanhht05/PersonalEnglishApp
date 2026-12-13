@@ -162,9 +162,9 @@ export class SupabaseAdapter implements StorageAdapter {
         folder_id: input.folder_id,
         term: input.term.trim(),
         meaning: input.meaning.trim(),
-        ipa: input.ipa.trim(),
+        ipa: input.ipa?.trim() || null,
         example: input.example.trim(),
-        image_url: input.image_url.trim(),
+        image_url: input.image_url?.trim() || null,
         audio_url: input.audio_url?.trim() || null,
         note: input.note?.trim() || null,
       })

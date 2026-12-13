@@ -98,7 +98,7 @@ export function ImagePicker({ value, onChange, defaultQuery = '', error }: Image
     <div className="space-y-2.5" onPaste={handlePaste}>
       <div className="flex items-center justify-between">
         <label className="block text-sm font-medium text-slate-700">
-          Hình ảnh minh họa<span className="ml-1 text-rose-500">*</span>
+          Hình ảnh minh họa (tùy chọn)
         </label>
         <span className="text-[11px] text-slate-400">
           {isPixabayConfigured ? 'Pixabay API' : 'Wikimedia miễn phí'} • Hỗ trợ Ctrl+V

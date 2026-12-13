@@ -18,7 +18,7 @@ export function filterWords(
     return (
       word.term.toLowerCase().includes(normalizedQuery) ||
       word.meaning.toLowerCase().includes(normalizedQuery) ||
-      word.ipa.toLowerCase().includes(normalizedQuery)
+      (word.ipa ?? '').toLowerCase().includes(normalizedQuery)
     );
   });
 }

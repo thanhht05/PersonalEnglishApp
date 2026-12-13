@@ -151,7 +151,7 @@ export function ListeningStage({
             <div className="flex items-center justify-between rounded-2xl bg-emerald-50/80 border border-emerald-200/70 px-4 py-3">
               <div>
                 <p className="text-base font-bold text-emerald-900">{word.term}</p>
-                <p className="text-xs text-emerald-700">{word.ipa}</p>
+                {word.ipa && <p className="text-xs text-emerald-700">{word.ipa}</p>}
               </div>
               <CheckCircle2 className="h-6 w-6 text-emerald-600" />
             </div>

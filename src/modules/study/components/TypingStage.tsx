@@ -81,20 +81,22 @@ export function TypingStage({
         <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
           Giai đoạn 3/3 • Viết lại từ
         </span>
-        <button
-          type="button"
-          onClick={() => setShowImageHint((prev) => !prev)}
-          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
-        >
-          <ImageIcon className="h-3.5 w-3.5" />
-          {showImageHint ? 'Ẩn ảnh gợi ý' : 'Hiện ảnh gợi ý'}
-        </button>
+        {word.image_url && (
+          <button
+            type="button"
+            onClick={() => setShowImageHint((prev) => !prev)}
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+          >
+            <ImageIcon className="h-3.5 w-3.5" />
+            {showImageHint ? 'Ẩn ảnh gợi ý' : 'Hiện ảnh gợi ý'}
+          </button>
+        )}
       </div>
 
       <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-sm space-y-5">
         {/* Prompt */}
         <div className="flex flex-col sm:flex-row items-center gap-4">
-          {showImageHint && (
+          {showImageHint && word.image_url && (
             <img
               src={word.image_url}
               alt="Gợi ý hình ảnh"
@@ -195,7 +197,8 @@ export function TypingStage({
                 <div className="flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-200/70 px-3 py-1.5 text-amber-900">
                   <HelpCircle className="h-4 w-4 text-amber-600 shrink-0" />
                   <span>
-                    Đáp án: <strong>{word.term}</strong> ({word.ipa}) — hãy gõ lại đúng để tiếp tục.
+                    Đáp án: <strong>{word.term}</strong>
+                    {word.ipa ? ` (${word.ipa})` : ''} — hãy gõ lại đúng để tiếp tục.
                   </span>
                 </div>
               ) : (
@@ -223,7 +226,8 @@ export function TypingStage({
           <div className="flex items-center justify-between rounded-2xl bg-emerald-50 border border-emerald-200/70 px-4 py-3.5 animate-slide-up">
             <div>
               <p className="text-base font-bold text-emerald-900">
-                Chính xác! {word.term} <span className="font-normal text-emerald-700">{word.ipa}</span>
+                Chính xác! {word.term}{' '}
+                {word.ipa && <span className="font-normal text-emerald-700">{word.ipa}</span>}
               </p>
               <p className="mt-0.5 text-xs font-medium text-emerald-700">
                 {isPracticeMode

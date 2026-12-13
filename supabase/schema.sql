@@ -12,15 +12,15 @@ create table if not exists public.folders (
   created_at timestamptz not null default now()
 );
 
--- 2. Words table (with mandatory term, meaning, ipa, example, image_url + SM-2 SRS fields)
+-- 2. Words table (term, meaning, example required; ipa and image_url optional + SRS fields)
 create table if not exists public.words (
   id uuid primary key default gen_random_uuid(),
   folder_id uuid not null references public.folders(id) on delete cascade,
   term text not null check (char_length(trim(term)) > 0),
   meaning text not null check (char_length(trim(meaning)) > 0),
-  ipa text not null check (char_length(trim(ipa)) > 0),
+  ipa text,
   example text not null check (char_length(trim(example)) > 0),
-  image_url text not null check (char_length(trim(image_url)) > 0),
+  image_url text,
   audio_url text,
   note text,
   ease_factor double precision not null default 2.5,

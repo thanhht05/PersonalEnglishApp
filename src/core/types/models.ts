@@ -33,9 +33,9 @@ export interface Word {
   folder_id: string;
   term: string;
   meaning: string;
-  ipa: string;
+  ipa: string | null;
   example: string;
-  image_url: string;
+  image_url: string | null;
   audio_url: string | null;
   note: string | null;
   ease_factor: number;
@@ -51,9 +51,9 @@ export interface CreateWordInput {
   folder_id: string;
   term: string;
   meaning: string;
-  ipa: string;
+  ipa?: string | null;
   example: string;
-  image_url: string;
+  image_url?: string | null;
   audio_url?: string | null;
   note?: string | null;
 }
@@ -62,9 +62,9 @@ export interface UpdateWordInput {
   folder_id?: string;
   term?: string;
   meaning?: string;
-  ipa?: string;
+  ipa?: string | null;
   example?: string;
-  image_url?: string;
+  image_url?: string | null;
   audio_url?: string | null;
   note?: string | null;
   ease_factor?: number;

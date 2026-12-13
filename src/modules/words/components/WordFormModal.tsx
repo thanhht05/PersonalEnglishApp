@@ -17,9 +17,7 @@ export interface WordFormModalProps {
 interface FieldErrors {
   term?: string;
   meaning?: string;
-  ipa?: string;
   example?: string;
-  image_url?: string;
 }
 
 export function WordFormModal({
@@ -64,9 +62,9 @@ export function WordFormModal({
     if (initialWord) {
       setTerm(initialWord.term);
       setMeaning(initialWord.meaning);
-      setIpa(initialWord.ipa);
+      setIpa(initialWord.ipa ?? '');
       setExample(initialWord.example);
-      setImageUrl(initialWord.image_url);
+      setImageUrl(initialWord.image_url ?? '');
       setAudioUrl(initialWord.audio_url);
       setNote(initialWord.note ?? '');
       setSuggestedExamples([]);
@@ -88,7 +86,6 @@ export function WordFormModal({
       const res = await lookupEnglishWord(term);
       if (res.ipa) {
         setIpa(res.ipa);
-        setErrors((prev) => ({ ...prev, ipa: undefined }));
       }
       if (res.audioUrl) {
         setAudioUrl(res.audioUrl);
@@ -113,9 +110,7 @@ export function WordFormModal({
     const next: FieldErrors = {};
     if (!term.trim()) next.term = 'Vui lòng nhập từ tiếng Anh.';
     if (!meaning.trim()) next.meaning = 'Vui lòng nhập nghĩa tiếng Việt.';
-    if (!ipa.trim()) next.ipa = 'Bắt buộc có phiên âm IPA (có thể bấm Tra tự động).';
     if (!example.trim()) next.example = 'Bắt buộc có câu ví dụ.';
-    if (!imageUrl.trim()) next.image_url = 'Bắt buộc có hình ảnh minh họa.';
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -129,9 +124,9 @@ export function WordFormModal({
           folder_id: folderId,
           term: term.trim(),
           meaning: meaning.trim(),
-          ipa: ipa.trim(),
+          ipa: ipa.trim() || null,
           example: example.trim(),
-          image_url: imageUrl.trim(),
+          image_url: imageUrl.trim() || null,
           audio_url: audioUrl,
           note: note.trim() || null,
         },
@@ -158,7 +153,7 @@ export function WordFormModal({
       open={open}
       onClose={onClose}
       title={isEditing ? 'Chỉnh sửa từ vựng' : 'Thêm từ mới'}
-      description="Mỗi từ cần đủ 5 thành phần: Từ, Nghĩa, IPA, Câu ví dụ và Hình ảnh."
+      description="Bắt buộc: Từ tiếng Anh, Nghĩa tiếng Việt và Câu ví dụ. Phiên âm IPA & Hình ảnh là tùy chọn."
       footer={
         <div className="flex flex-wrap items-center justify-end gap-2 w-full">
           <Button variant="secondary" onClick={onClose} disabled={submitting}>
@@ -223,18 +218,13 @@ export function WordFormModal({
         <div className="flex items-end gap-2">
           <div className="flex-1">
             <Input
-              label="Phiên âm IPA"
-              requiredMark
+              label="Phiên âm IPA (tùy chọn)"
               placeholder="VD: /rɪˈzɪl.jənt/"
               value={ipa}
-              onChange={(e) => {
-                setIpa(e.target.value);
-                if (errors.ipa) setErrors((p) => ({ ...p, ipa: undefined }));
-              }}
-              error={errors.ipa}
+              onChange={(e) => setIpa(e.target.value)}
             />
           </div>
-          <div className={errors.ipa ? 'pb-5' : 'pb-0.5'}>
+          <div className="pb-0.5">
             <AudioButton term={term} audioUrl={audioUrl} size="md" label="Nghe" />
           </div>
         </div>
@@ -291,12 +281,8 @@ export function WordFormModal({
         {/* Image Picker */}
         <ImagePicker
           value={imageUrl}
-          onChange={(url) => {
-            setImageUrl(url);
-            if (errors.image_url) setErrors((p) => ({ ...p, image_url: undefined }));
-          }}
+          onChange={setImageUrl}
           defaultQuery={term}
-          error={errors.image_url}
         />
 
         {/* Optional Note */}

@@ -26,13 +26,14 @@ Always check these files before implementing or changing features:
    - Every word belongs to a folder (`folders` → `words`).
    - Each folder displays total words, mastered count, and a badge for words due today.
    - Support studying a single folder or all due words combined.
-3. **Mandatory Word Fields:**
-   - Do not allow saving a word unless all 5 fields are present:
+3. **Word Fields (Required vs Optional):**
+   - Required fields:
      1. English term (`term`)
      2. Vietnamese meaning (`meaning`)
-     3. IPA transcription (`ipa`) — auto-fetched via Free Dictionary API (editable)
-     4. Example sentence (`example`) — auto-suggested or user-written, highlighting the target word
-     5. Illustration image (`image_url`) — quick search via Pixabay/Unsplash, upload/paste, or URL (compress before saving)
+     3. Example sentence (`example`) — auto-suggested or user-written, highlighting the target word
+   - Optional fields (stored as `null` if omitted, never render broken UI):
+     4. IPA transcription (`ipa`) — auto-fetched via Free Dictionary API (editable)
+     5. Illustration image (`image_url`) — quick search via Pixabay/Wikimedia, upload/paste, or URL (compress before saving)
 4. **Strict Per-Word 3-Stage Review Flow + Fixed-Ladder SRS + Practice Mode:**
    - Users **cannot** choose or skip individual study stages.
    - Each word strictly completes all 3 stages sequentially before moving to the next word:

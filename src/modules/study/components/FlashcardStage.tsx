@@ -45,11 +45,13 @@ export function FlashcardStage({ word, onComplete }: FlashcardStageProps) {
         >
           {clozeMode && !flipped ? (
             <div className="space-y-4">
-              <img
-                src={word.image_url}
-                alt="Gợi ý hình ảnh"
-                className="mx-auto h-48 w-full max-w-sm rounded-2xl object-cover bg-slate-100"
-              />
+              {word.image_url && (
+                <img
+                  src={word.image_url}
+                  alt="Gợi ý hình ảnh"
+                  className="mx-auto h-48 w-full max-w-sm rounded-2xl object-cover bg-slate-100"
+                />
+              )}
               <p className="text-base font-medium leading-relaxed text-slate-800">
                 &ldquo;{maskTermInExample(word.example, word.term)}&rdquo;
               </p>
@@ -60,7 +62,7 @@ export function FlashcardStage({ word, onComplete }: FlashcardStageProps) {
               <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
                 {word.term}
               </h2>
-              <p className="text-base font-medium text-indigo-600">{word.ipa}</p>
+              {word.ipa && <p className="text-base font-medium text-indigo-600">{word.ipa}</p>}
               <div className="pt-1 flex justify-center">
                 <AudioButton term={word.term} audioUrl={word.audio_url} size="md" label="Nghe phát âm" />
               </div>
@@ -72,11 +74,13 @@ export function FlashcardStage({ word, onComplete }: FlashcardStageProps) {
         {flipped ? (
           <div className="border-t border-slate-100 bg-slate-50/70 p-6 sm:p-7 space-y-4 animate-slide-up">
             <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
-              <img
-                src={word.image_url}
-                alt={word.term}
-                className="h-36 w-full sm:w-44 shrink-0 rounded-2xl object-cover bg-slate-100 border border-slate-200/70"
-              />
+              {word.image_url && (
+                <img
+                  src={word.image_url}
+                  alt={word.term}
+                  className="h-36 w-full sm:w-44 shrink-0 rounded-2xl object-cover bg-slate-100 border border-slate-200/70"
+                />
+              )}
               <div className="space-y-2.5 text-center sm:text-left flex-1">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">

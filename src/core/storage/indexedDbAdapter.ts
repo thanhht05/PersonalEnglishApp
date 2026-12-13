@@ -218,9 +218,9 @@ export class IndexedDbAdapter implements StorageAdapter {
       folder_id: input.folder_id,
       term: input.term.trim(),
       meaning: input.meaning.trim(),
-      ipa: input.ipa.trim(),
+      ipa: input.ipa?.trim() || null,
       example: input.example.trim(),
-      image_url: input.image_url.trim(),
+      image_url: input.image_url?.trim() || null,
       audio_url: input.audio_url?.trim() || null,
       note: input.note?.trim() || null,
       ease_factor: 2.5,
@@ -248,9 +248,9 @@ export class IndexedDbAdapter implements StorageAdapter {
       ...input,
       term: input.term !== undefined ? input.term.trim() : existing.term,
       meaning: input.meaning !== undefined ? input.meaning.trim() : existing.meaning,
-      ipa: input.ipa !== undefined ? input.ipa.trim() : existing.ipa,
+      ipa: input.ipa !== undefined ? input.ipa?.trim() || null : existing.ipa,
       example: input.example !== undefined ? input.example.trim() : existing.example,
-      image_url: input.image_url !== undefined ? input.image_url.trim() : existing.image_url,
+      image_url: input.image_url !== undefined ? input.image_url?.trim() || null : existing.image_url,
     };
 
     const db = await this.openDb();

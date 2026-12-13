@@ -59,31 +59,27 @@ describe('IndexedDbAdapter (Module 2 Data Layer)', () => {
     expect(dueWords[0].term).toBe('resilient');
   });
 
-  it('rejects creating a word missing any mandatory field (term, meaning, ipa, example, image)', async () => {
+  it('allows optional ipa and image_url, while still requiring term, meaning, and example', async () => {
     const adapter = createTestAdapter();
     const folder = await adapter.createFolder({ name: 'IELTS' });
 
-    await expect(
-      adapter.createWord({
-        folder_id: folder.id,
-        term: 'ubiquitous',
-        meaning: 'phổ biến khắp nơi',
-        ipa: '',
-        example: 'Smartphones are ubiquitous today.',
-        image_url: 'https://example.com/img.jpg',
-      })
-    ).rejects.toThrow(/Phiên âm IPA/);
+    const minimalWord = await adapter.createWord({
+      folder_id: folder.id,
+      term: 'ubiquitous',
+      meaning: 'phổ biến khắp nơi',
+      example: 'Smartphones are ubiquitous today.',
+    });
+    expect(minimalWord.ipa).toBeNull();
+    expect(minimalWord.image_url).toBeNull();
 
     await expect(
       adapter.createWord({
         folder_id: folder.id,
         term: 'ubiquitous',
         meaning: 'phổ biến khắp nơi',
-        ipa: '/juːˈbɪk.wɪ.təs/',
-        example: 'Smartphones are ubiquitous today.',
-        image_url: '   ',
+        example: '   ',
       })
-    ).rejects.toThrow(/Hình ảnh minh họa/);
+    ).rejects.toThrow(/Câu ví dụ/);
   });
 
   it('cascades deletion of words and review logs when deleting a folder', async () => {

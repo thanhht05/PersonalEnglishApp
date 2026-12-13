@@ -22,12 +22,14 @@ export function WordCard({ word, onEdit, onDelete }: WordCardProps) {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-shadow hover:shadow-md">
       <div className="flex gap-3.5 p-4">
-        <img
-          src={word.image_url}
-          alt={word.term}
-          loading="lazy"
-          className="h-20 w-20 shrink-0 rounded-xl object-cover bg-slate-100 border border-slate-100"
-        />
+        {word.image_url && (
+          <img
+            src={word.image_url}
+            alt={word.term}
+            loading="lazy"
+            className="h-20 w-20 shrink-0 rounded-xl object-cover bg-slate-100 border border-slate-100"
+          />
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
@@ -35,7 +37,9 @@ export function WordCard({ word, onEdit, onDelete }: WordCardProps) {
                 <h3 className="text-base font-bold text-slate-900">{word.term}</h3>
                 <AudioButton term={word.term} audioUrl={word.audio_url} size="sm" />
               </div>
-              <p className="mt-0.5 text-xs font-medium text-indigo-600">{word.ipa}</p>
+              {word.ipa && (
+                <p className="mt-0.5 text-xs font-medium text-indigo-600">{word.ipa}</p>
+              )}
             </div>
             <span
               className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${badge.className}`}

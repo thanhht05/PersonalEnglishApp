@@ -40,17 +40,15 @@ export interface StorageAdapter {
 }
 
 /**
- * Shared validation enforcing TeoEnglish's mandatory 5 word fields:
- * term, meaning, ipa, example, and image_url.
+ * Shared validation enforcing TeoEnglish's mandatory word fields:
+ * folder_id, term, meaning, and example (ipa and image_url are optional).
  */
 export function validateWordInput(input: CreateWordInput): void {
   const requiredFields: Array<[keyof CreateWordInput, string]> = [
     ['folder_id', 'Thư mục'],
     ['term', 'Từ tiếng Anh'],
     ['meaning', 'Nghĩa tiếng Việt'],
-    ['ipa', 'Phiên âm IPA'],
     ['example', 'Câu ví dụ'],
-    ['image_url', 'Hình ảnh minh họa'],
   ];
 
   for (const [key, label] of requiredFields) {
