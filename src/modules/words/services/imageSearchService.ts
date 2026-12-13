@@ -34,17 +34,20 @@ interface WikimediaResponse {
 
 const pixabayKey = (import.meta.env.VITE_PIXABAY_API_KEY as string | undefined)?.trim();
 
-async function searchPixabay(query: string): Promise<ImageSearchResult[]> {
+async function searchPixabay(
+  query: string,
+  imageType: 'photo' | 'all' = 'photo'
+): Promise<ImageSearchResult[]> {
   if (!pixabayKey) return [];
 
   const params = new URLSearchParams({
     key: pixabayKey,
     q: query.slice(0, 100),
     lang: 'en',
-    image_type: 'photo',
+    image_type: imageType,
     safesearch: 'true',
     order: 'popular',
-    per_page: '8',
+    per_page: '12',
   });
 
   const response = await fetch(`https://pixabay.com/api/?${params.toString()}`);
@@ -105,12 +108,12 @@ export async function searchImages(query: string): Promise<ImageSearchResult[]> 
   if (!cleaned) return [];
 
   if (pixabayKey) {
-    try {
-      const hits = await searchPixabay(cleaned);
-      if (hits.length > 0) return hits;
-    } catch {
-      // Fallback to Wikimedia if Pixabay fails
-    }
+    const photoHits = await searchPixabay(cleaned, 'photo');
+    if (photoHits.length >= 4) return photoHits;
+
+    const allHits = await searchPixabay(cleaned, 'all');
+    if (allHits.length > 0) return allHits;
+    return photoHits;
   }
 
   return searchWikimedia(cleaned);

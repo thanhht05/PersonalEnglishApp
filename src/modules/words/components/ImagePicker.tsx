@@ -21,6 +21,7 @@ type PickerTab = 'search' | 'upload' | 'url';
 export function ImagePicker({ value, onChange, defaultQuery = '', error }: ImagePickerProps) {
   const [tab, setTab] = useState<PickerTab>('search');
   const [query, setQuery] = useState(defaultQuery);
+  const [userEditedQuery, setUserEditedQuery] = useState(false);
   const [results, setResults] = useState<ImageSearchResult[]>([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -29,10 +30,17 @@ export function ImagePicker({ value, onChange, defaultQuery = '', error }: Image
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (defaultQuery && !query) {
+    if (!defaultQuery) {
+      setQuery('');
+      setUserEditedQuery(false);
+      setResults([]);
+      setSearchError(null);
+      return;
+    }
+    if (!userEditedQuery) {
       setQuery(defaultQuery);
     }
-  }, [defaultQuery, query]);
+  }, [defaultQuery, userEditedQuery]);
 
   useEffect(() => {
     setUrlInput(value);
@@ -158,7 +166,11 @@ export function ImagePicker({ value, onChange, defaultQuery = '', error }: Image
             <input
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setQuery(next);
+                setUserEditedQuery(next.trim().length > 0);
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
