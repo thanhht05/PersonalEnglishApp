@@ -31,7 +31,9 @@ export function TypingStage({
   const completedRef = useRef(false);
 
   useEffect(() => {
-    void playWordAudio({ term: word.term, audioUrl: word.audio_url }).catch(() => {});
+    void playWordAudio({ term: word.term, audioUrl: word.audio_url, wordId: word.id }).catch(
+      () => {}
+    );
     inputRef.current?.focus();
   }, [word.id, word.term, word.audio_url]);
 
@@ -105,10 +107,17 @@ export function TypingStage({
             </div>
             <h2 className="text-xl font-bold text-slate-900">{word.meaning}</h2>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
-              <AudioButton term={word.term} audioUrl={word.audio_url} size="sm" label="Nghe" />
               <AudioButton
                 term={word.term}
                 audioUrl={word.audio_url}
+                wordId={word.id}
+                size="sm"
+                label="Nghe"
+              />
+              <AudioButton
+                term={word.term}
+                audioUrl={word.audio_url}
+                wordId={word.id}
                 rate={0.7}
                 size="sm"
                 label="Nghe chậm"

@@ -28,7 +28,7 @@ export function ListeningStage({
     if (playing) return;
     try {
       setPlaying(true);
-      await playWordAudio({ term: word.term, audioUrl: word.audio_url, rate });
+      await playWordAudio({ term: word.term, audioUrl: word.audio_url, wordId: word.id, rate });
     } catch {
       // Ignore autoplay blocks
     } finally {

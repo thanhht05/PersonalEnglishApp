@@ -5,6 +5,7 @@ import { playWordAudio, type SpeechAccent } from '@/modules/words/services/speec
 export interface AudioButtonProps {
   term: string;
   audioUrl?: string | null;
+  wordId?: string;
   accent?: SpeechAccent;
   rate?: number;
   size?: 'sm' | 'md';
@@ -14,6 +15,7 @@ export interface AudioButtonProps {
 export function AudioButton({
   term,
   audioUrl,
+  wordId,
   accent = 'en-US',
   rate = 1,
   size = 'sm',
@@ -26,7 +28,7 @@ export function AudioButton({
     if (playing || !term.trim()) return;
     try {
       setPlaying(true);
-      await playWordAudio({ term, audioUrl, accent, rate });
+      await playWordAudio({ term, audioUrl, wordId, accent, rate });
     } finally {
       setPlaying(false);
     }

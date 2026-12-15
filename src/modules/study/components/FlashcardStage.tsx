@@ -14,7 +14,9 @@ export function FlashcardStage({ word, onComplete }: FlashcardStageProps) {
   const [flipped, setFlipped] = useState(false);
 
   useEffect(() => {
-    void playWordAudio({ term: word.term, audioUrl: word.audio_url }).catch(() => {});
+    void playWordAudio({ term: word.term, audioUrl: word.audio_url, wordId: word.id }).catch(
+      () => {}
+    );
   }, [word.id, word.term, word.audio_url]);
 
   return (
@@ -36,6 +38,7 @@ export function FlashcardStage({ word, onComplete }: FlashcardStageProps) {
               <AudioButton
                 term={word.term}
                 audioUrl={word.audio_url}
+                wordId={word.id}
                 size="md"
                 label="Nghe phát âm"
               />
@@ -55,7 +58,7 @@ export function FlashcardStage({ word, onComplete }: FlashcardStageProps) {
             <div className="text-center space-y-1">
               <div className="flex items-center justify-center gap-2 flex-wrap">
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{word.term}</h2>
-                <AudioButton term={word.term} audioUrl={word.audio_url} size="sm" />
+                <AudioButton term={word.term} audioUrl={word.audio_url} wordId={word.id} size="sm" />
               </div>
               {word.ipa && <p className="text-sm font-medium text-indigo-600">{word.ipa}</p>}
               <p className="text-sm font-semibold text-slate-600">{word.meaning}</p>

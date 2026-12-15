@@ -35,7 +35,7 @@ export function WordCard({ word, onEdit, onDelete }: WordCardProps) {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-base font-bold text-slate-900">{word.term}</h3>
-                <AudioButton term={word.term} audioUrl={word.audio_url} size="sm" />
+                <AudioButton term={word.term} audioUrl={word.audio_url} wordId={word.id} size="sm" />
               </div>
               {word.ipa && (
                 <p className="mt-0.5 text-xs font-medium text-indigo-600">{word.ipa}</p>
