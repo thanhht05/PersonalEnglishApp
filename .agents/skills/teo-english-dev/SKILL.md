@@ -36,7 +36,7 @@ Always check these files before implementing or changing features:
 4. **Strict Per-Word 3-Stage Review Flow + Fixed-Ladder SRS + Practice Mode:**
    - Users **cannot** choose or skip individual study stages.
    - Each word strictly completes all 3 stages sequentially before moving to the next word:
-     1. **Flashcard** (front: term + IPA + audio, optional image + cloze example mode; back: full details)
+     1. **Flashcard** (front: Vietnamese meaning + auto-played audio, English term & IPA hidden; back: English term, IPA, image, example, note)
      2. **Listening** (play US/UK audio, identify meaning without seeing the word first)
      3. **Typing / Dictation** (hear audio + optional hints, type exact spelling with character-level feedback, auto-advances after ~1s once typed accurately)
    - **No manual 4-button difficulty rating:** All words follow the fixed schedule **`1 → 2 → 4 → 7 → 15 → 30 days`** (`mastered` at 30 days). Clean completion advances to the next milestone automatically; any mistake or answer reveal requeues the word at the end of the session.

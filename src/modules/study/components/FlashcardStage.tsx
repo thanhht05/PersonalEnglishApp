@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { ArrowRight, Eye, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Eye } from 'lucide-react';
 import { AudioButton, Button } from '@/components/ui';
 import type { Word } from '@/core/types/models';
 import { HighlightedExample } from '@/modules/words/components/HighlightedExample';
-import { maskTermInExample } from '../studyUtils';
+import { playWordAudio } from '@/modules/words/services/speechService';
 
 export interface FlashcardStageProps {
   word: Word;
@@ -12,65 +12,46 @@ export interface FlashcardStageProps {
 
 export function FlashcardStage({ word, onComplete }: FlashcardStageProps) {
   const [flipped, setFlipped] = useState(false);
-  const [clozeMode, setClozeMode] = useState(false);
+
+  useEffect(() => {
+    void playWordAudio({ term: word.term, audioUrl: word.audio_url }).catch(() => {});
+  }, [word.id, word.term, word.audio_url]);
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* Mode Toggle (Front only) */}
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
           Giai đoạn 1/3 • Flashcard
         </span>
-        <button
-          type="button"
-          onClick={() => setClozeMode((prev) => !prev)}
-          className={[
-            'inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
-            clozeMode
-              ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
-              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
-          ].join(' ')}
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          {clozeMode ? 'Chế độ thử thách: Bật' : 'Thử thách đục lỗ'}
-        </button>
+        <span className="text-xs text-slate-500">Nhìn nghĩa & nghe phát âm để nhớ từ</span>
       </div>
 
       {/* Flashcard Surface */}
       <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
-        {/* Front Side */}
+        {/* Front Side: Vietnamese meaning + Audio only (English term & IPA hidden) */}
         <div
           onClick={() => !flipped && setFlipped(true)}
           className={`p-6 sm:p-8 text-center ${!flipped ? 'cursor-pointer' : ''}`}
         >
-          {clozeMode && !flipped ? (
-            <div className="space-y-4">
-              {word.image_url && (
-                <img
-                  src={word.image_url}
-                  alt="Gợi ý hình ảnh"
-                  className="mx-auto h-48 w-full max-w-sm rounded-2xl object-cover bg-slate-100"
-                />
-              )}
-              <p className="text-base font-medium leading-relaxed text-slate-800">
-                &ldquo;{maskTermInExample(word.example, word.term)}&rdquo;
-              </p>
-              <p className="text-xs text-slate-400">Đoán từ tiếng Anh rồi lật thẻ để kiểm tra</p>
+          <div className="space-y-3 py-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Nghĩa tiếng Việt
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              {word.meaning}
+            </h2>
+            <div className="pt-2 flex justify-center">
+              <AudioButton
+                term={word.term}
+                audioUrl={word.audio_url}
+                size="md"
+                label="Nghe phát âm"
+              />
             </div>
-          ) : (
-            <div className="space-y-3 py-4">
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-                {word.term}
-              </h2>
-              {word.ipa && <p className="text-base font-medium text-indigo-600">{word.ipa}</p>}
-              <div className="pt-1 flex justify-center">
-                <AudioButton term={word.term} audioUrl={word.audio_url} size="md" label="Nghe phát âm" />
-              </div>
-            </div>
-          )}
+          </div>
         </div>
 
-        {/* Back Side (Revealed) */}
+        {/* Back Side (Revealed): English term + IPA + Image + Example + Note */}
         {flipped ? (
           <div className="border-t border-slate-100 bg-slate-50/70 p-6 sm:p-7 space-y-4 animate-slide-up">
             <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
@@ -84,9 +65,12 @@ export function FlashcardStage({ word, onComplete }: FlashcardStageProps) {
               <div className="space-y-2.5 text-center sm:text-left flex-1">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    Nghĩa tiếng Việt
+                    Từ tiếng Anh
                   </p>
-                  <p className="mt-0.5 text-xl font-bold text-slate-900">{word.meaning}</p>
+                  <p className="mt-0.5 text-2xl font-extrabold text-slate-900">{word.term}</p>
+                  {word.ipa && (
+                    <p className="mt-0.5 text-sm font-medium text-indigo-600">{word.ipa}</p>
+                  )}
                 </div>
 
                 <div>
