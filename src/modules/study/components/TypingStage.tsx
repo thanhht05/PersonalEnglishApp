@@ -76,39 +76,35 @@ export function TypingStage({
   };
 
   return (
-    <div className="space-y-4 animate-fade-in">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-          Giai đoạn 3/3 • Viết lại từ
-        </span>
-        {word.image_url && (
-          <button
-            type="button"
-            onClick={() => setShowImageHint((prev) => !prev)}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
-          >
-            <ImageIcon className="h-3.5 w-3.5" />
-            {showImageHint ? 'Ẩn ảnh gợi ý' : 'Hiện ảnh gợi ý'}
-          </button>
-        )}
-      </div>
-
-      <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-sm space-y-5">
+    <div className="flex flex-1 flex-col justify-center animate-fade-in">
+      <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm space-y-4">
         {/* Prompt */}
-        <div className="flex flex-col sm:flex-row items-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center gap-3.5">
           {showImageHint && word.image_url && (
             <img
               src={word.image_url}
               alt="Gợi ý hình ảnh"
-              className="h-28 w-full sm:w-36 shrink-0 rounded-2xl object-cover bg-slate-100 border border-slate-100"
+              className="h-24 w-full sm:w-32 shrink-0 rounded-2xl object-cover bg-slate-100 border border-slate-100"
             />
           )}
-          <div className="flex-1 text-center sm:text-left space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Nghe và viết lại từ tiếng Anh cho nghĩa sau
-            </p>
+          <div className="flex-1 text-center sm:text-left space-y-1.5">
+            <div className="flex items-center justify-center sm:justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Viết lại từ tiếng Anh
+              </p>
+              {word.image_url && (
+                <button
+                  type="button"
+                  onClick={() => setShowImageHint((prev) => !prev)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  <ImageIcon className="h-3 w-3" />
+                  {showImageHint ? 'Ẩn ảnh' : 'Hiện ảnh'}
+                </button>
+              )}
+            </div>
             <h2 className="text-xl font-bold text-slate-900">{word.meaning}</h2>
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
               <AudioButton term={word.term} audioUrl={word.audio_url} size="sm" label="Nghe" />
               <AudioButton
                 term={word.term}

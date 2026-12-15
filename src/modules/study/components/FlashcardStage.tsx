@@ -18,29 +18,21 @@ export function FlashcardStage({ word, onComplete }: FlashcardStageProps) {
   }, [word.id, word.term, word.audio_url]);
 
   return (
-    <div className="space-y-4 animate-fade-in">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-          Giai đoạn 1/3 • Flashcard
-        </span>
-        <span className="text-xs text-slate-500">Nhìn nghĩa & nghe phát âm để nhớ từ</span>
-      </div>
-
-      {/* Flashcard Surface */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
-        {/* Front Side: Vietnamese meaning + Audio only (English term & IPA hidden) */}
-        <div
-          onClick={() => !flipped && setFlipped(true)}
-          className={`p-6 sm:p-8 text-center ${!flipped ? 'cursor-pointer' : ''}`}
-        >
-          <div className="space-y-3 py-4">
+    <div className="flex flex-1 flex-col justify-between gap-4 animate-fade-in">
+      {/* Main Flashcard Area (replaces Front with Back on flip so it fits 1 screen without scrolling) */}
+      <div className="flex flex-1 flex-col justify-center">
+        {!flipped ? (
+          <div
+            onClick={() => setFlipped(true)}
+            className="flex flex-col items-center justify-center rounded-3xl border border-slate-200/80 bg-white px-6 py-10 text-center shadow-sm cursor-pointer min-h-64"
+          >
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
               Nghĩa tiếng Việt
             </p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
               {word.meaning}
             </h2>
-            <div className="pt-2 flex justify-center">
+            <div className="mt-5">
               <AudioButton
                 term={word.term}
                 audioUrl={word.audio_url}
@@ -48,67 +40,61 @@ export function FlashcardStage({ word, onComplete }: FlashcardStageProps) {
                 label="Nghe phát âm"
               />
             </div>
-          </div>
-        </div>
-
-        {/* Back Side (Revealed): English term + IPA + Image + Example + Note */}
-        {flipped ? (
-          <div className="border-t border-slate-100 bg-slate-50/70 p-6 sm:p-7 space-y-4 animate-slide-up">
-            <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
-              {word.image_url && (
-                <img
-                  src={word.image_url}
-                  alt={word.term}
-                  className="h-36 w-full sm:w-44 shrink-0 rounded-2xl object-cover bg-slate-100 border border-slate-200/70"
-                />
-              )}
-              <div className="space-y-2.5 text-center sm:text-left flex-1">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    Từ tiếng Anh
-                  </p>
-                  <p className="mt-0.5 text-2xl font-extrabold text-slate-900">{word.term}</p>
-                  {word.ipa && (
-                    <p className="mt-0.5 text-sm font-medium text-indigo-600">{word.ipa}</p>
-                  )}
-                </div>
-
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    Câu ví dụ
-                  </p>
-                  <HighlightedExample example={word.example} term={word.term} className="mt-0.5" />
-                </div>
-
-                {word.note && (
-                  <p className="rounded-xl bg-amber-50/80 border border-amber-200/60 px-3 py-2 text-xs text-amber-900">
-                    Ghi chú: {word.note}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <Button
-              fullWidth
-              size="lg"
-              onClick={onComplete}
-              leftIcon={<ArrowRight className="h-5 w-5" />}
-            >
-              Tiếp tục: Nghe (2/3)
-            </Button>
+            <p className="mt-5 text-xs text-slate-400">Chạm thẻ hoặc bấm nút bên dưới để xem đáp án</p>
           </div>
         ) : (
-          <div className="border-t border-slate-100 bg-slate-50/60 p-4">
-            <Button
-              fullWidth
-              size="lg"
-              variant="secondary"
-              leftIcon={<Eye className="h-5 w-5" />}
-              onClick={() => setFlipped(true)}
-            >
-              Lật xem đáp án
-            </Button>
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm space-y-3.5 animate-slide-up">
+            {word.image_url && (
+              <img
+                src={word.image_url}
+                alt={word.term}
+                className="mx-auto h-32 sm:h-40 w-full max-w-sm rounded-2xl object-cover bg-slate-100 border border-slate-100"
+              />
+            )}
+
+            <div className="text-center space-y-1">
+              <div className="flex items-center justify-center gap-2 flex-wrap">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{word.term}</h2>
+                <AudioButton term={word.term} audioUrl={word.audio_url} size="sm" />
+              </div>
+              {word.ipa && <p className="text-sm font-medium text-indigo-600">{word.ipa}</p>}
+              <p className="text-sm font-semibold text-slate-600">{word.meaning}</p>
+            </div>
+
+            <div className="rounded-2xl bg-slate-50 border border-slate-100 px-4 py-3 text-center">
+              <HighlightedExample example={word.example} term={word.term} />
+            </div>
+
+            {word.note && (
+              <p className="rounded-xl bg-amber-50/80 border border-amber-200/60 px-3 py-2 text-xs text-amber-900 text-center">
+                Ghi chú: {word.note}
+              </p>
+            )}
           </div>
+        )}
+      </div>
+
+      {/* Bottom Action Button (always visible in viewport) */}
+      <div className="pt-1">
+        {!flipped ? (
+          <Button
+            fullWidth
+            size="lg"
+            variant="secondary"
+            leftIcon={<Eye className="h-5 w-5" />}
+            onClick={() => setFlipped(true)}
+          >
+            Lật xem đáp án
+          </Button>
+        ) : (
+          <Button
+            fullWidth
+            size="lg"
+            onClick={onComplete}
+            leftIcon={<ArrowRight className="h-5 w-5" />}
+          >
+            Tiếp tục: Nghe (2/3)
+          </Button>
         )}
       </div>
     </div>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { LayoutDashboard, FolderOpen, GraduationCap, Sparkles } from 'lucide-react';
 
 interface NavItem {
@@ -16,6 +16,9 @@ const navItems: NavItem[] = [
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const isStudyFocus = pathname.startsWith('/study');
+
   return (
     <div className="min-h-dvh bg-slate-50 text-slate-900 md:flex">
       {/* Desktop Sidebar */}
@@ -62,48 +65,62 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      {/* Mobile Top Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md md:hidden pt-safe">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white font-extrabold text-base shadow-sm shadow-indigo-600/20">
-            Te
+      {/* Mobile Top Header (hidden in focused Study mode to keep 1-screen fit) */}
+      {!isStudyFocus && (
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md md:hidden pt-safe">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white font-extrabold text-base shadow-sm shadow-indigo-600/20">
+              Te
+            </div>
+            <span className="text-base font-bold tracking-tight text-slate-900">TeoEnglish</span>
           </div>
-          <span className="text-base font-bold tracking-tight text-slate-900">TeoEnglish</span>
-        </div>
-        <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
-          SRS PWA
-        </span>
-      </header>
+          <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+            SRS PWA
+          </span>
+        </header>
+      )}
 
       {/* Main Content */}
-      <main className="flex-1 md:pl-64 pb-24 md:pb-10">
-        <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 md:py-8">{children}</div>
+      <main
+        className={`flex-1 md:pl-64 ${
+          isStudyFocus ? 'pb-4 pt-safe pb-safe md:pb-8' : 'pb-24 md:pb-10'
+        }`}
+      >
+        <div
+          className={`mx-auto w-full max-w-5xl px-4 sm:px-6 ${
+            isStudyFocus ? 'py-3 md:py-6' : 'py-5 md:py-8'
+          }`}
+        >
+          {children}
+        </div>
       </main>
 
-      {/* Mobile Bottom Navigation */}
-      <nav
-        aria-label="Điều hướng di động"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 backdrop-blur-md md:hidden pb-safe"
-      >
-        <div className="grid grid-cols-3">
-          {navItems.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                [
-                  'flex flex-col items-center justify-center gap-1 py-2.5 min-h-14 text-xs font-semibold transition-colors',
-                  isActive ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-900',
-                ].join(' ')
-              }
-            >
-              <Icon className="h-5 w-5" />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </div>
-      </nav>
+      {/* Mobile Bottom Navigation (hidden in focused Study mode) */}
+      {!isStudyFocus && (
+        <nav
+          aria-label="Điều hướng di động"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 backdrop-blur-md md:hidden pb-safe"
+        >
+          <div className="grid grid-cols-3">
+            {navItems.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  [
+                    'flex flex-col items-center justify-center gap-1 py-2.5 min-h-14 text-xs font-semibold transition-colors',
+                    isActive ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-900',
+                  ].join(' ')
+                }
+              >
+                <Icon className="h-5 w-5" />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

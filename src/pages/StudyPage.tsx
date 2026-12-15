@@ -83,6 +83,7 @@ export function StudyPage() {
   }, [loadSession]);
 
   const currentWord = queue[0] ?? null;
+  const backTo = folder ? `/folders/${folder.id}` : '/folders';
 
   const handleWordCompleted = useCallback(
     async (passedCleanly: boolean) => {
@@ -130,44 +131,21 @@ export function StudyPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4">
-        <Skeleton className="h-24 w-full rounded-2xl" />
-        <Skeleton className="h-80 w-full rounded-3xl" />
+      <div className="mx-auto max-w-xl space-y-4">
+        <Skeleton className="h-10 w-full rounded-xl" />
+        <Skeleton className="h-72 w-full rounded-3xl" />
       </div>
     );
   }
 
-  return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2">
-        <Link to={folder ? `/folders/${folder.id}` : '/folders'}>
+  if (sessionFinished) {
+    return (
+      <div className="mx-auto max-w-xl space-y-4">
+        <Link to={backTo}>
           <Button variant="ghost" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />}>
             {folder ? folder.name : 'Thư mục'}
           </Button>
         </Link>
-        <span className="text-xs font-semibold text-slate-500">
-          {isPracticeMode
-            ? practiceWordId
-              ? 'Ôn tự do 1 từ'
-              : folder
-                ? `Ôn tự do: ${folder.name}`
-                : 'Ôn tự do toàn bộ'
-            : folder
-              ? `Ôn theo lịch: ${folder.name}`
-              : 'Ôn gộp toàn bộ từ đến hạn'}
-        </span>
-      </div>
-
-      {/* Practice Mode Banner */}
-      {isPracticeMode && !sessionFinished && currentWord && (
-        <div className="flex items-center gap-2 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-800">
-          <Repeat className="h-4 w-4 text-sky-600 shrink-0" />
-          <span>Chế độ ôn tự do — Không tính tiến độ và không thay đổi lịch ôn chính thức.</span>
-        </div>
-      )}
-
-      {sessionFinished ? (
         <StudySummary
           totalCompleted={completedCount}
           requeuedCount={requeuedCount}
@@ -175,7 +153,18 @@ export function StudyPage() {
           folderId={folder?.id}
           onRestart={() => void loadSession()}
         />
-      ) : !currentWord ? (
+      </div>
+    );
+  }
+
+  if (!currentWord) {
+    return (
+      <div className="mx-auto max-w-xl space-y-4">
+        <Link to={backTo}>
+          <Button variant="ghost" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />}>
+            {folder ? folder.name : 'Thư mục'}
+          </Button>
+        </Link>
         <EmptyState
           icon={<GraduationCap className="h-7 w-7" />}
           title={
@@ -184,7 +173,7 @@ export function StudyPage() {
           description={
             folderWordCount > 0 && !isPracticeMode
               ? 'Bạn đã hoàn thành hết các từ đến hạn hôm nay. Nếu vẫn muốn học thêm, bạn có thể bấm Ôn tự do (không ảnh hưởng lịch ôn).'
-              : 'Hãy vào thư mục để thêm từ mới có hình ảnh, ví dụ và phiên âm IPA.'
+              : 'Hãy vào thư mục để thêm từ mới.'
           }
           action={
             <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -195,7 +184,7 @@ export function StudyPage() {
                   </Button>
                 </Link>
               )}
-              <Link to={folder ? `/folders/${folder.id}` : '/folders'}>
+              <Link to={backTo}>
                 <Button
                   variant={folderWordCount > 0 && !isPracticeMode ? 'secondary' : 'primary'}
                   leftIcon={<FolderOpen className="h-4 w-4" />}
@@ -206,43 +195,56 @@ export function StudyPage() {
             </div>
           }
         />
-      ) : (
-        <>
-          <StudyProgressBar
-            completedCount={completedCount}
-            totalCount={initialTotal}
-            currentStage={currentStage}
-          />
+      </div>
+    );
+  }
 
-          {currentStage === 1 && (
-            <FlashcardStage
-              key={`${currentWord.id}-s1-${attemptKey}`}
-              word={currentWord}
-              onComplete={() => setCurrentStage(2)}
-            />
-          )}
+  return (
+    <div className="mx-auto flex min-h-[calc(100dvh-2.25rem)] md:min-h-[calc(100dvh-5rem)] max-w-xl flex-col gap-3">
+      {/* Ultra-compact single-row top progress bar */}
+      <StudyProgressBar
+        backTo={backTo}
+        completedCount={completedCount}
+        totalCount={initialTotal}
+        currentStage={currentStage}
+        isPracticeMode={isPracticeMode}
+      />
 
-          {currentStage === 2 && (
-            <ListeningStage
-              key={`${currentWord.id}-s2-${attemptKey}`}
-              word={currentWord}
-              allWords={allWords}
-              onMistake={() => setCurrentWordHadMistake(true)}
-              onComplete={() => setCurrentStage(3)}
-            />
-          )}
+      {isPracticeMode && (
+        <div className="flex items-center justify-center gap-1.5 rounded-xl bg-sky-50 border border-sky-200/80 px-3 py-1.5 text-[11px] font-semibold text-sky-700">
+          <Repeat className="h-3.5 w-3.5 shrink-0" />
+          <span>Ôn tự do — Không lưu tiến độ SRS</span>
+        </div>
+      )}
 
-          {currentStage === 3 && (
-            <TypingStage
-              key={`${currentWord.id}-s3-${attemptKey}`}
-              word={currentWord}
-              isPracticeMode={isPracticeMode}
-              hadMistakeSoFar={currentWordHadMistake}
-              onMistake={() => setCurrentWordHadMistake(true)}
-              onComplete={(clean) => void handleWordCompleted(clean)}
-            />
-          )}
-        </>
+      {/* Stage Content fills the remaining viewport height cleanly */}
+      {currentStage === 1 && (
+        <FlashcardStage
+          key={`${currentWord.id}-s1-${attemptKey}`}
+          word={currentWord}
+          onComplete={() => setCurrentStage(2)}
+        />
+      )}
+
+      {currentStage === 2 && (
+        <ListeningStage
+          key={`${currentWord.id}-s2-${attemptKey}`}
+          word={currentWord}
+          allWords={allWords}
+          onMistake={() => setCurrentWordHadMistake(true)}
+          onComplete={() => setCurrentStage(3)}
+        />
+      )}
+
+      {currentStage === 3 && (
+        <TypingStage
+          key={`${currentWord.id}-s3-${attemptKey}`}
+          word={currentWord}
+          isPracticeMode={isPracticeMode}
+          hadMistakeSoFar={currentWordHadMistake}
+          onMistake={() => setCurrentWordHadMistake(true)}
+          onComplete={(clean) => void handleWordCompleted(clean)}
+        />
       )}
     </div>
   );
