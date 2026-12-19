@@ -4,7 +4,6 @@ import { CheckCircle2, Eye, HelpCircle, Image as ImageIcon, RotateCcw, Send } fr
 import { AudioButton, Button } from '@/components/ui';
 import { getNextIntervalLabel } from '@/core/srs';
 import type { Word } from '@/core/types/models';
-import { playWordAudio } from '@/modules/words/services/speechService';
 import { compareTypedSpelling, type SpellingCheckResult } from '../studyUtils';
 
 export interface TypingStageProps {
@@ -31,11 +30,8 @@ export function TypingStage({
   const completedRef = useRef(false);
 
   useEffect(() => {
-    void playWordAudio({ term: word.term, audioUrl: word.audio_url, wordId: word.id }).catch(
-      () => {}
-    );
     inputRef.current?.focus();
-  }, [word.id, word.term, word.audio_url]);
+  }, [word.id]);
 
   const isSolved = Boolean(checkResult?.isCorrect);
   const passedCleanly = !hadMistakeSoFar && !hadTypingMistake;

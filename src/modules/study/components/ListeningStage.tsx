@@ -139,12 +139,12 @@ export function ListeningStage({
           </div>
         )}
 
-        {/* Brief Solved Pill (auto-advances in 0.8s) */}
+        {/* Brief Solved Pill (no English term leaked before Stage 3, auto-advances in 0.8s) */}
         {solved && (
           <div className="flex items-center justify-between rounded-2xl bg-emerald-50 border border-emerald-200/70 px-4 py-2.5 animate-slide-up">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="font-bold text-emerald-900 truncate">{word.term}</span>
-              {word.ipa && <span className="text-xs text-emerald-700 shrink-0">{word.ipa}</span>}
+            <div className="flex items-center gap-2 text-emerald-800">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span className="text-sm font-bold">Chính xác!</span>
             </div>
             <span className="text-xs font-semibold text-emerald-700 shrink-0">
               Sang viết lại...
